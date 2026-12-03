@@ -1,5 +1,19 @@
 import axios from 'axios';
 
+const PUBLIC_PATHS = [
+    '/',
+    '/product',
+    '/cart',
+    '/blog',
+    '/tra-cuu-bao-hanh',
+    '/About',
+    '/lien-he',
+    '/lien-he-b2b',
+    '/auth',
+    '/login',
+    '/admin/login'
+];
+
 const axiosClient = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || 'https://hunghuytech.onrender.com/api/v1',
     headers: {
@@ -13,7 +27,7 @@ axiosClient.interceptors.request.use(
         // Phân loại: Nếu gọi API có chữ /admin thì dùng adminToken, ngược lại dùng accessToken
         const isAdminApi = config.url?.includes('/admin');
         const token = isAdminApi ? localStorage.getItem('adminToken') : localStorage.getItem('accessToken');
-        
+
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -32,31 +46,36 @@ axiosClient.interceptors.response.use(
         if (response.data === "" || response.data === undefined || response.data === null) {
             return response;
         }
-        
+
         // Trả về thẳng data để code ngắn gọn đối với các API GET/POST có dữ liệu
         return response.data;
     },
     (error) => {
-        if (error.response) {
-            const originalRequest = error.config;
+        if (error.response?.status === 401) {
+            const url = error.config?.url || '';
+            const isAuthEndpoint =
+                url.includes('/login') ||
+                url.includes('/register') ||
+                url.includes('/google');
+            const isAdminApi = url.includes('/admin');
+            const currentPath = window.location.pathname;
+            const isOnPublicPage = PUBLIC_PATHS.some((p) =>
+                p === '/' ? currentPath === '/' : currentPath.startsWith(p)
+            );
 
-            // Nếu Token hết hạn hoặc sai mật khẩu (Lỗi 401 Unauthorized)
-            if (error.response.status === 401) {
-                
-                // QUAN TRỌNG: Kiểm tra nếu API đang gọi KHÔNG PHẢI là API đăng nhập
-                // Việc này giúp giữ lại thông báo lỗi màu đỏ khi nhập sai tài khoản, không bị F5 trang
-                if (!originalRequest.url?.includes('/login')) {
-                    
-                    const isAdminApi = originalRequest.url?.includes('/admin');
-                    
-                    if (isAdminApi) {
-                        localStorage.removeItem('adminToken');
-                        localStorage.removeItem('adminInfo');
-                        window.location.href = '/admin/login'; // Văng ra trang login của Admin
-                    } else {
-                        localStorage.removeItem('accessToken');
-                        localStorage.removeItem('userInfo');
-                        window.location.href = '/login'; // Văng ra trang login của User
+            // Chỉ tự động điều hướng khi không phải API auth và không đang đứng ở trang công khai
+            if (!isAuthEndpoint && !isOnPublicPage) {
+                if (isAdminApi) {
+                    localStorage.removeItem('adminToken');
+                    localStorage.removeItem('adminInfo');
+                    if (currentPath !== '/admin/login') {
+                        window.location.href = '/admin/login';
+                    }
+                } else {
+                    localStorage.removeItem('accessToken');
+                    localStorage.removeItem('userInfo');
+                    if (currentPath !== '/auth' && currentPath !== '/login') {
+                        window.location.href = '/auth';
                     }
                 }
             }
