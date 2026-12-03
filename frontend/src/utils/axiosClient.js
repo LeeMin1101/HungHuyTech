@@ -14,6 +14,12 @@ const PUBLIC_PATHS = [
     '/admin/login'
 ];
 
+const isPublicPath = (pathname) => PUBLIC_PATHS.some((path) =>
+    path === '/'
+        ? pathname === path
+        : pathname === path || pathname.startsWith(`${path}/`)
+);
+
 const axiosClient = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL || 'https://hunghuytech.onrender.com/api/v1',
     headers: {
@@ -59,22 +65,19 @@ axiosClient.interceptors.response.use(
                 url.includes('/google');
             const isAdminApi = url.includes('/admin');
             const currentPath = window.location.pathname;
-            const isOnPublicPage = PUBLIC_PATHS.some((p) =>
-                p === '/' ? currentPath === '/' : currentPath.startsWith(p)
-            );
+            const isOnPublicPage = isPublicPath(currentPath);
 
-            // Chỉ tự động điều hướng khi không phải API auth và không đang đứng ở trang công khai
-            if (!isAuthEndpoint && !isOnPublicPage) {
+            if (!isAuthEndpoint) {
                 if (isAdminApi) {
                     localStorage.removeItem('adminToken');
                     localStorage.removeItem('adminInfo');
-                    if (currentPath !== '/admin/login') {
+                    if (!isOnPublicPage && currentPath !== '/admin/login') {
                         window.location.href = '/admin/login';
                     }
                 } else {
                     localStorage.removeItem('accessToken');
                     localStorage.removeItem('userInfo');
-                    if (currentPath !== '/auth' && currentPath !== '/login') {
+                    if (!isOnPublicPage && currentPath !== '/auth' && currentPath !== '/login') {
                         window.location.href = '/auth';
                     }
                 }
