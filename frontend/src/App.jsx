@@ -28,6 +28,14 @@ import WarrantyTracking from './pages/WarrantyTracking';
 import Blog from './pages/Blog';
 import BlogDetail from './pages/BlogDetail';
 
+const RequireAdmin = ({ children }) => {
+  const token = localStorage.getItem('adminToken');
+  if (!token || token === 'undefined' || token === 'null') {
+    return <Navigate to="/admin/login" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <Routes>
@@ -35,7 +43,9 @@ function App() {
       
       {/* Group các Route của Admin (Yêu cầu đăng nhập) */}
       <Route path="/admin" element={
-        localStorage.getItem('adminToken') ? <AdminLayout /> : <Navigate to="/admin/login" replace />
+        <RequireAdmin>
+          <AdminLayout />
+        </RequireAdmin>
       }>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
