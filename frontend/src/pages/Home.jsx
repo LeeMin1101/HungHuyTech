@@ -201,16 +201,13 @@ const Home = () => {
             {/* HERO VIDEO BANNER */}
             <section className="relative w-full min-h-[70vh] md:aspect-video bg-slate-950 flex flex-col justify-center overflow-hidden shadow-2xl mb-16">
                 <video
-                    poster={HERO_CONFIG.posterUrl}
-                    autoPlay 
-                    loop 
-                    muted 
+                    src={HERO_CONFIG.videoUrl}
+                    autoPlay
+                    loop
+                    muted
                     playsInline
-                    preload="metadata"
-                    className="absolute inset-0 w-full h-full opacity-70 object-cover"
-                >
-                    <source src={HERO_CONFIG.videoUrl} />
-                </video>
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
 
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent pointer-events-none"></div>
                 <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-slate-50 to-transparent pointer-events-none"></div>
