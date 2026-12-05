@@ -9,6 +9,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
 import BrandCarousel from '../components/BrandCarousel';
+import { HERO_CONFIG } from '../constants/heroConfig';
 
 // Component con phụ trợ để đếm ngược thời gian Deal Hot
 const FlashSaleTimer = ({ endTime }) => {
@@ -53,17 +54,6 @@ const Home = () => {
     const [laptopProducts, setLaptopProducts] = useState([]);
     const [pcProducts, setPcProducts] = useState([]);
     const [latestBlogs, setLatestBlogs] = useState([]);
-    const [promoBanners, setPromoBanners] = useState([]);
-    
-    // State quản lý Hero Video từ Admin
-    const [heroVideo, setHeroVideo] = useState({
-        videoUrl: 'https://cdn.pixabay.com/video/2020/08/13/47047-449410168_large.mp4', 
-        title: 'KIẾN TẠO TƯƠNG LAI',
-        highlight: 'SỨC MẠNH VƯỢT TRỘI',
-        description: 'Khám phá kỷ nguyên công nghệ mới với các giải pháp máy tính hiệu năng cao từ Hùng Huy Enterprise. Thiết kế tinh tế, sức mạnh bứt phá.',
-        targetLink: '/products'
-    });
-    
     const [loading, setLoading] = useState(true);
     const [activeLaptopTab, setActiveLaptopTab] = useState('Laptop sinh viên');
     const [activePcTab, setActivePcTab] = useState('PC văn phòng');
@@ -73,11 +63,9 @@ const Home = () => {
         const fetchHomeData = async () => {
             setLoading(true);
             try {
-                const [productRes, blogRes, bannerRes, heroRes] = await Promise.all([
+                const [productRes, blogRes] = await Promise.all([
                     axiosClient.get('/products').catch(() => null),
-                    axiosClient.get('/blogs').catch(() => null),
-                    axiosClient.get('/banners').catch(() => null),
-                    axiosClient.get('/banners/hero-video').catch(() => null)
+                    axiosClient.get('/blogs').catch(() => null)
                 ]);
                 
                 if (productRes) {
@@ -104,27 +92,6 @@ const Home = () => {
                     setLatestBlogs(publishedBlogs.slice(0, 3));
                 }
 
-                if (bannerRes) {
-                    const rawBannerData = bannerRes?.data?.data || bannerRes?.data || bannerRes;
-                    const bannerArray = Array.isArray(rawBannerData) ? rawBannerData : [];
-                    setPromoBanners(bannerArray);
-                }
-
-                const heroData = heroRes?.data?.data ?? heroRes?.data ?? heroRes;
-                if (heroData && typeof heroData === 'object' && !Array.isArray(heroData)) {
-                    const videoUrl = heroData.videoUrl?.trim() || heroData.imageUrl?.trim();
-                    if (videoUrl) {
-                        setHeroVideo(prev => ({
-                            ...prev,
-                            title: heroData.title || prev.title,
-                            highlight: heroData.highlight || prev.highlight,
-                            description: heroData.description || prev.description,
-                            targetLink: heroData.targetLink || prev.targetLink,
-                            videoUrl
-                        }));
-                    }
-                }
-                
             } catch (error) {
                 console.error("Lỗi khi tải dữ liệu trang chủ:", error);
             } finally {
@@ -234,7 +201,7 @@ const Home = () => {
             {/* HERO VIDEO BANNER */}
             <section className="relative w-full min-h-[70vh] md:aspect-video bg-slate-950 flex flex-col justify-center overflow-hidden shadow-2xl mb-16">
                 <video
-                    key={heroVideo.videoUrl}
+                    poster={HERO_CONFIG.posterUrl}
                     autoPlay 
                     loop 
                     muted 
@@ -242,7 +209,7 @@ const Home = () => {
                     preload="metadata"
                     className="absolute inset-0 w-full h-full opacity-70 object-cover"
                 >
-                    <source src={heroVideo.videoUrl} />
+                    <source src={HERO_CONFIG.videoUrl} />
                 </video>
 
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent pointer-events-none"></div>
@@ -256,28 +223,28 @@ const Home = () => {
                         className="max-w-2xl"
                     >
                         <span className="inline-block py-1 px-3.5 rounded-full bg-blue-500/10 border border-blue-400/20 backdrop-blur-md text-blue-300 font-semibold tracking-[0.2em] uppercase text-[10px] md:text-xs mb-4 shadow-[0_0_15px_rgba(59,130,246,0.1)]">
-                            Công nghệ dẫn bước tương lai
+                            {HERO_CONFIG.badge}
                         </span>
                         
                         <h1 className="text-3xl md:text-5xl lg:text-7xl font-black text-white leading-[1.1] mb-4 drop-shadow-xl">
-                            {heroVideo.title} <br /> 
+                            {HERO_CONFIG.titleTop} <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 drop-shadow-none">
-                                {heroVideo.highlight}
+                                {HERO_CONFIG.titleHighlight}
                             </span>
                         </h1>
                         
                         <p className="text-slate-200 text-sm md:text-lg mb-8 md:mb-10 font-medium leading-relaxed drop-shadow max-w-xl hidden sm:block">
-                            {heroVideo.description}
+                            {HERO_CONFIG.description}
                         </p>
                         
                         <div className="flex flex-row gap-3 md:gap-5">
-                            <Link to={heroVideo.targetLink || '/products'} className="group bg-blue-600/90 hover:bg-blue-500 backdrop-blur-sm text-white px-5 md:px-8 py-3.5 md:py-4 rounded-full font-bold transition-all duration-300 shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base border border-blue-400/30">
-                                Khám phá ngay <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                            <Link to={HERO_CONFIG.ctaPrimary.href} className="group bg-blue-600/90 hover:bg-blue-500 backdrop-blur-sm text-white px-5 md:px-8 py-3.5 md:py-4 rounded-full font-bold transition-all duration-300 shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base border border-blue-400/30">
+                                {HERO_CONFIG.ctaPrimary.label} <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                             </Link>
-                            <Link to="/lien-he" className="group bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/20 text-white px-5 md:px-8 py-3.5 md:py-4 rounded-full font-bold transition-all duration-300 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base">
+                            <a href={HERO_CONFIG.ctaSecondary.href} target="_blank" rel="noreferrer" className="group bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/20 text-white px-5 md:px-8 py-3.5 md:py-4 rounded-full font-bold transition-all duration-300 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base">
                                 <Play size={18} className="fill-white/60 group-hover:fill-white transition-colors" /> 
-                                <span className="hidden md:inline">Liên Hệ</span>
-                            </Link>
+                                <span className="hidden md:inline">{HERO_CONFIG.ctaSecondary.label}</span>
+                            </a>
                         </div>
                     </motion.div>
                 </div>

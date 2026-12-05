@@ -51,7 +51,7 @@ const AdminLayout = () => {
             items: [
                 { path: '/admin/b2b', icon: <Briefcase size={20} />, label: 'Khách doanh nghiệp' },
                 { path: '/admin/tech-services', icon: <Wrench size={20} />, label: 'Dịch vụ kỹ thuật' },
-                { path: '/admin/banners', icon: <Image size={20} />, label: 'Banner & Giao diện' },
+                { path: '/admin/banners', icon: <Image size={20} />, label: 'Banner khuyến mãi' },
                 { path: '/admin/blogs', icon: <FileText size={20} />, label: 'Tin tức & Blog' },
             ]
         },
